@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ajustes | Ticket App mockup</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="workspace">
+      <div class="mockup-controls">
+        <button class="theme-toggle" type="button" data-theme-toggle data-theme-target=".app-shell" aria-pressed="false">
+          Ver tema oscuro
+        </button>
+      </div>
+      <section class="phone" aria-label="Mockup de ajustes normales">
+        <div class="app-shell">
+          <div class="status-bar"><span>09:41</span><span>LTE 82%</span></div>
+          <header class="top-bar">
+            <a class="back-button" href="home.html" aria-label="Volver">‹</a>
+            <div class="title">
+              <p class="eyebrow">Configuración</p>
+              <h1>Ajustes del negocio</h1>
+            </div>
+          </header>
+          <div class="content stack">
+            <section class="bento-grid" aria-label="Ajustes principales">
+            <article class="bento-card hero-card span-4">
+              <p class="eyebrow">Configuración activa</p>
+              <p class="summary-number">16%</p>
+              <p>IVA por defecto · color según sistema · producto GAS LP.</p>
+            </article>
+            </section>
+            <section class="bento-card field-grid">
+              <h2 class="section-title">Valores por defecto</h2>
+              <div class="field"><label>Mensaje final</label><div class="textarea">Gracias por su preferencia</div></div>
+              <div class="row">
+                <div class="field" style="flex:1"><label>IVA (%)</label><div class="input">16.00</div></div>
+                <div class="field" style="flex:1"><label>Modo de color</label><div class="select">Según sistema</div></div>
+              </div>
+              <div class="row">
+                <div class="field" style="flex:1"><label>Unidad</label><div class="input">Lts</div></div>
+                <div class="field" style="flex:1"><label>Producto</label><div class="input">GAS LP</div></div>
+              </div>
+            </section>
+            <section class="bento-card accent-card">
+              <p class="eyebrow">Campos protegidos</p>
+              <h2 class="section-title">Teléfonos del recibo ocultos</h2>
+              <p class="helper">El estado normal mantiene la pantalla simple para operadores. Los teléfonos sólo aparecen con la compuerta administrativa.</p>
+            </section>
+          </div>
+          <footer class="bottom-actions">
+            <a class="primary-button" href="home.html">Guardar ajustes</a>
+          </footer>
+        </div>
+      </section>
+    </main>
+    <script src="theme-toggle.js"></script>
+  </body>
+</html>

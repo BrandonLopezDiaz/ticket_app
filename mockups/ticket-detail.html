@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Detalle de ticket | Ticket App mockup</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="workspace">
+      <div class="mockup-controls">
+        <button class="theme-toggle" type="button" data-theme-toggle data-theme-target=".app-shell" aria-pressed="false">
+          Ver tema oscuro
+        </button>
+      </div>
+      <section class="phone" aria-label="Mockup de detalle de ticket">
+        <div class="app-shell">
+          <div class="status-bar"><span>09:41</span><span>LTE 82%</span></div>
+          <header class="top-bar">
+            <a class="back-button" href="home.html" aria-label="Volver">‹</a>
+            <div class="title">
+              <p class="eyebrow">Detalle</p>
+              <h1>Folio 202607100941</h1>
+            </div>
+          </header>
+          <div class="content stack">
+            <section class="bento-grid" aria-label="Resumen del ticket">
+            <article class="bento-card hero-card span-4">
+              <div class="row-between">
+                <div>
+                  <p class="eyebrow">Total</p>
+                  <p class="summary-number">$620.00</p>
+                </div>
+                <span class="pill success">Guardado</span>
+              </div>
+              <p class="helper">Validá el recibo completo antes de reimprimir. El diseño conserva la tipografía monoespaciada para 58 mm.</p>
+            </article>
+            <article class="bento-card span-2 mini-metric green-card"><p class="eyebrow">Cliente</p><p class="metric-value">Público</p><p class="helper">Cuenta P-24</p></article>
+            <article class="bento-card span-2 mini-metric blue-card"><p class="eyebrow">Pago</p><p class="metric-value">Efectivo</p><p class="helper">10/07/2026</p></article>
+            </section>
+            <section class="bento-card card-pad white-card">
+              <pre class="receipt">      NOTA DE VENTA
+
+TIRI GAS
+RFC: TGA010101AA1
+PERMISO: LP/12345/EXP/ES/2026
+TEL: +52 998 180 8227
+FUGAS: +52 998 180 8227
+
+FOLIO: 202607100941
+FECHA: 10/07/2026 09:41
+CLIENTE: PUBLICO EN GENERAL
+RFC: XAXX010101000
+DIRECCION: CANCUN, Q. ROO
+LUGAR EXPEDICION: 77500
+
+------------------------------------------
+CANT  DESCRIPCION      P.U.       IMPORTE
+------------------------------------------
+  1   GAS LP Lts      534.48       534.48
+------------------------------------------
+SUBTOTAL                         $534.48
+IVA 16%                           $85.52
+TOTAL                            $620.00
+
+PAGO: EFECTIVO
+Gracias por su preferencia</pre>
+            </section>
+            <section class="bento-card field-grid green-card">
+              <h2 class="section-title">Información operativa</h2>
+              <div class="row-between">
+                <span class="helper">Cliente</span>
+                <strong>PUBLICO EN GENERAL</strong>
+              </div>
+              <div class="row-between">
+                <span class="helper">Cuenta</span>
+                <strong>P-24</strong>
+              </div>
+              <div class="row-between">
+                <span class="helper">Forma de pago</span>
+                <strong>Efectivo</strong>
+              </div>
+            </section>
+            <section class="bento-card accent-card">
+              <p class="eyebrow">Acciones disponibles</p>
+              <h2 class="section-title">Reimpresión segura</h2>
+              <p class="helper">La acción visible conserva el flujo existente: confirmar antes de enviar a la impresora Bluetooth seleccionada.</p>
+              <div class="button-row" style="margin-top:16px">
+                <a class="primary-button" href="print-export.html#confirm">Reimprimir</a>
+                <a class="secondary-button" href="home.html">Cerrar</a>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="theme-toggle.js"></script>
+  </body>
+</html>

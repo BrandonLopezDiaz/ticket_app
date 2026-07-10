@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inicio | Ticket App mockup</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="workspace">
+      <div class="mockup-controls">
+        <button class="theme-toggle" type="button" data-theme-toggle data-theme-target=".app-shell" aria-pressed="false">
+          Ver tema oscuro
+        </button>
+      </div>
+      <section class="phone" aria-label="Mockup de inicio">
+        <div class="app-shell">
+          <div class="status-bar"><span>09:41</span><span>LTE 82%</span></div>
+          <header class="top-bar">
+            <div class="title">
+              <p class="eyebrow">Hoy · 10 julio</p>
+              <h1>Tickets</h1>
+            </div>
+            <a class="icon-button" href="print-export.html" aria-label="Impresora">IMP</a>
+            <a class="icon-button" href="settings.html" aria-label="Ajustes">AJ</a>
+          </header>
+          <div class="content stack home-screen">
+            <section class="home-bento" aria-label="Resumen operativo">
+              <article class="bento-card hero-card home-hero">
+                <div>
+                  <p class="eyebrow">Resumen del día</p>
+                  <p class="summary-number">$4,812.50</p>
+                </div>
+                <div class="home-hero-footer">
+                  <span>8 tickets guardados</span>
+                  <span class="pill success">Impresora lista</span>
+                </div>
+              </article>
+
+              <a class="bento-card action-tile primary-action" href="ticket-form.html">
+                <span class="tile-icon">＋</span>
+                <strong>Nuevo ticket</strong>
+                <small>Captura venta y genera recibo</small>
+              </a>
+
+              <a class="bento-card action-tile" href="#filters" id="filters">
+                <span class="tile-icon blue">⌕</span>
+                <strong>Filtros</strong>
+                <small>Hoy · rango activo</small>
+              </a>
+
+              <article class="bento-card mini-metric green-card">
+                <p class="eyebrow">Ruta</p>
+                <p class="metric-value">3</p>
+                <p class="helper">clientes pendientes</p>
+              </article>
+
+              <article class="bento-card mini-metric blue-card">
+                <p class="eyebrow">Corte</p>
+                <p class="metric-value">10 jul</p>
+                <p class="helper">filtro activo</p>
+              </article>
+            </section>
+
+            <section class="bento-card active-filter-card">
+              <div>
+                <p class="eyebrow">Filtro activo</p>
+                <h2 class="section-title">10/07/2026 - 10/07/2026</h2>
+              </div>
+              <span class="pill">Hoy</span>
+            </section>
+
+            <section class="ticket-list" aria-label="Lista de tickets">
+              <div class="section-heading row-between">
+                <h2>Últimos tickets</h2>
+                <span class="helper">3 de 8</span>
+              </div>
+              <article class="ticket-item">
+                <div class="ticket-copy">
+                  <h3>Folio 202607100941</h3>
+                  <p>PUBLICO EN GENERAL · P-24</p>
+                  <p>10/07/2026 09:41</p>
+                </div>
+                <span class="amount">$620.00</span>
+              </article>
+              <article class="ticket-item">
+                <div class="ticket-copy">
+                  <h3>Folio 202607100913</h3>
+                  <p>Abarrotes Lupita · Cuenta 148</p>
+                  <p>10/07/2026 09:13</p>
+                </div>
+                <span class="amount">$1,285.50</span>
+              </article>
+              <article class="ticket-item">
+                <div class="ticket-copy">
+                  <h3>Folio 202607100844</h3>
+                  <p>Taquería El Centro · Cuenta 220</p>
+                  <p>10/07/2026 08:44</p>
+                </div>
+                <span class="amount">$2,907.00</span>
+              </article>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="theme-toggle.js"></script>
+  </body>
+</html>

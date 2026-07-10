@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nuevo ticket | Ticket App mockup</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="workspace">
+      <div class="mockup-controls">
+        <button class="theme-toggle" type="button" data-theme-toggle data-theme-target=".app-shell" aria-pressed="false">
+          Ver tema oscuro
+        </button>
+      </div>
+      <section class="phone" aria-label="Mockup de nuevo ticket">
+        <div class="app-shell">
+          <div class="status-bar"><span>09:41</span><span>LTE 82%</span></div>
+          <header class="top-bar">
+            <a class="back-button" href="home.html" aria-label="Volver">‹</a>
+            <div class="title">
+              <p class="eyebrow">Captura rápida</p>
+              <h1>Nuevo ticket</h1>
+            </div>
+          </header>
+          <div class="content stack">
+            <section class="bento-grid" aria-label="Captura y vista previa">
+            <article class="bento-card span-4 blue-card">
+              <div class="row-between">
+                <h2 class="section-title">Vista previa</h2>
+                <span class="pill">58 mm</span>
+              </div>
+              <div class="logo-box">TG</div>
+              <pre class="receipt compact">      NOTA DE VENTA
+
+TIRI GAS
+RFC: TGA010101AA1
+PERMISO: LP/12345/EXP/ES/2026
+TEL: +52 998 180 8227
+FUGAS: +52 998 180 8227
+
+FOLIO: 202607100941
+FECHA: 10/07/2026 09:41
+CLIENTE: PUBLICO EN GENERAL
+RFC: XAXX010101000
+DIRECCION: CANCUN, Q. ROO
+
+------------------------------------------
+CANT  DESCRIPCION      P.U.       IMPORTE
+------------------------------------------
+  1   GAS LP Lts      534.48       534.48
+------------------------------------------
+SUBTOTAL                         $534.48
+IVA 16%                           $85.52
+TOTAL                            $620.00
+
+PAGO: EFECTIVO
+Gracias por su preferencia</pre>
+            </article>
+            <article class="bento-card span-2 mini-metric green-card">
+              <p class="eyebrow">Total</p>
+              <p class="metric-value">$620.00</p>
+              <p class="helper">IVA incluido</p>
+            </article>
+            <article class="bento-card span-2 mini-metric accent-card">
+              <p class="eyebrow">Estado</p>
+              <p class="metric-value">Borrador</p>
+              <p class="helper">Folio automático</p>
+            </article>
+            </section>
+            <section id="add-product" class="card card-pad field-grid">
+              <div class="row-between">
+                <h2 class="section-title">Datos del cliente</h2>
+                <span class="pill">Folio automático</span>
+              </div>
+              <div class="field"><label>Nombre</label><div class="input">PUBLICO EN GENERAL</div></div>
+              <div class="row">
+                <div class="field" style="flex:1"><label>RFC</label><div class="input">XAXX010101000</div></div>
+                <div class="field" style="flex:1"><label>Cuenta</label><div class="input">P-24</div></div>
+              </div>
+              <div class="field"><label>Dirección</label><div class="textarea">CANCUN, Q. ROO</div></div>
+            </section>
+            <section class="bento-card field-grid green-card">
+              <div class="row-between">
+                <h2 class="section-title">Productos</h2>
+                <span class="pill success">1 partida</span>
+              </div>
+              <div class="row">
+                <div class="field" style="flex:1"><label>Producto</label><div class="input">GAS LP</div></div>
+                <div class="field" style="width:92px"><label>Cantidad</label><div class="input">1</div></div>
+              </div>
+              <div class="row">
+                <div class="field" style="flex:1"><label>Precio unitario</label><div class="input">534.48</div></div>
+                <div class="field" style="flex:1"><label>Importe</label><div class="input">534.48</div></div>
+              </div>
+              <a class="secondary-button" href="#add-product">Agregar producto</a>
+            </section>
+            <section class="bento-card field-grid accent-card">
+              <div class="row-between">
+                <div>
+                  <p class="eyebrow">Total a cobrar</p>
+                  <p class="summary-number" style="color:var(--color-primary)">$620.00</p>
+                </div>
+                <span class="pill">IVA 16%</span>
+              </div>
+              <div class="field"><label>Forma de pago</label><div class="select">Efectivo</div></div>
+              <div class="field"><label>Notas</label><div class="textarea">Entrega en ruta matutina</div></div>
+            </section>
+          </div>
+          <footer class="bottom-actions">
+            <a class="primary-button" href="home.html">Guardar ticket</a>
+            <a class="secondary-button" href="print-export.html">Guardar e imprimir</a>
+          </footer>
+        </div>
+      </section>
+    </main>
+    <script src="theme-toggle.js"></script>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ajustes desbloqueados | Ticket App mockup</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="workspace">
+      <div class="mockup-controls">
+        <button class="theme-toggle" type="button" data-theme-toggle data-theme-target=".app-shell" aria-pressed="true">
+          Ver tema claro
+        </button>
+      </div>
+      <section class="phone" aria-label="Mockup de ajustes desbloqueados">
+        <div class="app-shell dark-app">
+          <div class="status-bar"><span>09:41</span><span>LTE 82%</span></div>
+          <header class="top-bar">
+            <a class="back-button" href="settings.html" aria-label="Volver">‹</a>
+            <div class="title">
+              <p class="eyebrow">Modo administrativo</p>
+              <h1>Ajustes del negocio</h1>
+            </div>
+          </header>
+          <div class="content stack">
+            <section class="bento-grid" aria-label="Modo administrativo">
+            <article class="bento-card hero-card span-4">
+              <p class="eyebrow">Modo administrativo</p>
+              <p class="summary-number">Activo</p>
+              <p>Campos protegidos visibles sólo después de la compuerta administrativa.</p>
+            </article>
+            </section>
+            <section class="bento-card field-grid">
+              <h2 class="section-title">Valores por defecto</h2>
+              <div class="field"><label>IVA (%)</label><div class="input">89.01</div></div>
+              <div class="field"><label>Modo de color</label><div class="select">Oscuro</div></div>
+            </section>
+            <section class="bento-card field-grid settings-secret">
+              <div class="row-between">
+                <h2 class="section-title">Teléfonos del recibo</h2>
+                <span class="pill warning">Desbloqueado</span>
+              </div>
+              <p class="helper">Campos visibles después de mantener presionado Guardar ajustes con la compuerta correcta.</p>
+              <div class="field"><label>Tel recibo</label><div class="input">+52 9981808227</div></div>
+              <div class="field"><label>Fugas recibo</label><div class="input">+52 9981808227</div></div>
+            </section>
+          </div>
+          <footer class="bottom-actions">
+            <a class="primary-button" href="home.html">Guardar ajustes</a>
+          </footer>
+        </div>
+      </section>
+    </main>
+    <script src="theme-toggle.js"></script>
+  </body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Imprimir | Ticket App mockup</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="workspace">
+      <div class="mockup-controls">
+        <button class="theme-toggle" type="button" data-theme-toggle data-theme-target=".app-shell" aria-pressed="false">
+          Ver tema oscuro
+        </button>
+      </div>
+      <section class="phone" aria-label="Mockup de impresión">
+        <div class="app-shell">
+          <div class="modal-scrim">
+            <article class="sheet">
+              <p class="eyebrow">Impresión Bluetooth</p>
+              <h1 class="section-title">Seleccionar impresora</h1>
+              <p class="helper">Mostrá sólo dispositivos emparejados y dejá claro el estado antes de enviar el ticket. Esta propuesta no agrega una acción PDF nueva.</p>
+              <div class="bento-grid" style="margin-top:16px">
+                <article class="bento-card span-2 green-card mini-metric"><p class="eyebrow">Estado</p><p class="metric-value">Lista</p><p class="helper">POS-5802</p></article>
+                <article class="bento-card span-2 blue-card mini-metric"><p class="eyebrow">Papel</p><p class="metric-value">58 mm</p><p class="helper">Ticket térmico</p></article>
+              </div>
+              <div class="device-row row-between">
+                <div>
+                  <strong>POS-5802</strong>
+                  <p class="helper">DC:0D:30:88:12:AB</p>
+                </div>
+                <span class="pill success">Conectada</span>
+              </div>
+              <div class="device-row row-between">
+                <div>
+                  <strong>MiniPrinter-58</strong>
+                  <p class="helper">00:11:22:33:44:55</p>
+                </div>
+                <span class="pill">Disponible</span>
+              </div>
+              <div class="button-row" style="margin-top:16px">
+                <a class="secondary-button" href="home.html">Cancelar</a>
+                <a class="primary-button" href="#confirm">Continuar</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="confirm" class="phone" aria-label="Mockup de confirmación" style="margin-top:32px">
+        <div class="app-shell">
+          <div class="modal-scrim">
+            <article class="dialog">
+              <p class="eyebrow">Confirmación</p>
+              <h1 class="section-title">¿Imprimir folio 202607100941?</h1>
+              <p class="helper">La impresora conectada es POS-5802. El ticket ya está guardado localmente.</p>
+              <div class="button-row">
+                <a class="secondary-button" href="home.html">Cancelar</a>
+                <a class="primary-button" href="home.html">Imprimir</a>
+              </div>
+              <a class="secondary-button" href="ticket-detail.html" style="width:100%;margin-top:12px">Ver recibo antes</a>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="theme-toggle.js"></script>
+  </body>
+</html>
