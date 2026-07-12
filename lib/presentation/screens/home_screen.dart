@@ -26,6 +26,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   late DateTimeRange _dateRange;
   bool _deleteMode = false;
   final Set<String> _selectedIds = {};
+  String? _sharingTicketId;
 
   @override
   void initState() {
@@ -163,6 +164,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   deleteMode: _deleteMode,
                   onSelected: (value) =>
                       _toggleTicketSelection(ticket.id, value),
+                  onShare: () => _shareTicket(ticket),
+                  sharing: _sharingTicketId == ticket.id,
                   onPrint: () => _printTicket(ticket),
                   onOpen: () => _showTicketDetail(ticket),
                 );
@@ -667,6 +670,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
+  Future<void> _shareTicket(Ticket ticket) async {
+    if (_sharingTicketId != null) {
+      return;
+    }
+
+    setState(() {
+      _sharingTicketId = ticket.id;
+    });
+
+    try {
+      await ref.read(pngReceiptExportServiceProvider).exportAndShare(ticket);
+      if (!mounted) {
+        return;
+      }
+      _showMessage('Imagen del ticket compartida.');
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      _showMessage('Error al compartir: $error');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _sharingTicketId = null;
+        });
+      }
+    }
+  }
+
   Future<bool> _confirmPrint(String folio) async {
     final result = await showDialog<bool>(
       context: context,
@@ -910,6 +942,8 @@ class _TicketCard extends StatelessWidget {
     required this.selected,
     required this.deleteMode,
     required this.onSelected,
+    required this.onShare,
+    required this.sharing,
     required this.onPrint,
     required this.onOpen,
   });
@@ -920,6 +954,8 @@ class _TicketCard extends StatelessWidget {
   final bool selected;
   final bool deleteMode;
   final ValueChanged<bool> onSelected;
+  final VoidCallback onShare;
+  final bool sharing;
   final VoidCallback onPrint;
   final VoidCallback onOpen;
 
@@ -943,6 +979,18 @@ class _TicketCard extends StatelessWidget {
                   onChanged: (value) => onSelected(value ?? false),
                 ),
                 const SizedBox(width: 4),
+              ] else ...[
+                IconButton.filledTonal(
+                  onPressed: sharing ? null : onShare,
+                  icon: sharing
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.share_outlined),
+                  tooltip: 'Compartir ticket como imagen',
+                ),
+                const SizedBox(width: 8),
               ],
               Expanded(
                 child: Column(

@@ -1,66 +1,64 @@
 # Agent Notes — ticket_app
 
-## What this is
-Offline Android Flutter app (Dart SDK `^3.11.0`) for thermal-ticket CRUD, PDF export, and Bluetooth ESC/POS printing. Single-device, no sync, no backend.
+## Project shape
+- Offline Flutter app for Android-first thermal ticket CRUD, local Hive storage, receipt PNG sharing, PDF generation service, and Bluetooth ESC/POS printing. No backend or sync.
+- Dart SDK constraint is `^3.11.0`; dependencies are pinned in `pubspec.lock`.
+- This is a Git repo. No CI workflows or repo-local OpenCode/Cursor/Claude/opencode config files were found.
+- `openspec/` contains SDD artifacts, including an active `generic-business-free-modes` exploration; do not treat it as runtime app code.
+- `README.md` is partly stale: Home no longer exposes “Exportar todo a PDF”, and logos are not omitted.
 
 ## Commands
 ```bash
-flutter pub get          # first run — install dependencies
-flutter analyze          # lint check (flutter_lints v6, default rule set)
-flutter test             # no tests exist yet
-flutter run              # needs Android device/emulator + paired 58mm ESC/POS printer
+flutter pub get
+dart format lib test
+flutter analyze
+flutter test
+flutter test test/configurable_secret_business_phones_test.dart  # focused existing suite
+flutter run        # requires Android device/emulator; printing requires a paired 57/58mm ESC/POS printer
 ```
 
-## Architecture boundaries that matter
+## Architecture boundaries
+| Layer | Path | Keep in mind |
+|---|---|---|
+| Domain models | `lib/domain/models/` | Manual `toMap()` / `fromMap()` serialization for Hive |
+| Domain repos | `lib/domain/repositories/` | Abstract contracts: `TicketRepository`, `SettingsRepository` |
+| Data | `lib/data/` | Hive implementations over `Box<Map>`; no adapters/codegen |
+| Application | `lib/application/` | Riverpod providers/controllers; controllers load state in constructors |
+| Presentation | `lib/presentation/` | `ConsumerWidget` / `ConsumerStatefulWidget` screens and widgets |
+| Services | `lib/services/` | Receipt formatting, PDF/PNG export, Bluetooth printing |
 
-| Layer | Dir | Contract |
-|-------|-----|----------|
-| Domain models | `lib/domain/models/` | `toMap()` / `fromMap()` for Hive serialization |
-| Domain repos | `lib/domain/repositories/` | Abstract classes — `SettingsRepository`, `TicketRepository` |
-| Data (Hive) | `lib/data/` | `Box<Map>` — no type adapters, no codegen |
-| Application | `lib/application/` | Riverpod `StateNotifier<AsyncValue<T>>`; controllers auto-load in constructor |
-| Presentation | `lib/presentation/screens/` | `ConsumerWidget` / `ConsumerStatefulWidget` |
-| Services | `lib/services/` | Formatting, PDF export, Bluetooth printing |
-
-**Critical: Business info lives in TWO independent places.**
-- `TicketFormatter` has six `static const` fields (`fixedBusinessName="TIRI GAS"`, `fixedBusinessRfc`, `fixedBusinessAddress`, `fixedPhone`, `fixedLeaksPhone`, `fixedPermit`) — these form the receipt header for EVERY ticket.
-- `BusinessSettings` (persisted in `settings_box`) only feeds the `finalMessage` at the bottom of receipts.
-- Changing business info in the Settings screen will NOT update receipt headers. Change `TicketFormatter.fixed*` constants to update headers.
+## App wiring/UI
+- `TicketApp` in `lib/main.dart` builds Material 3 light/dark themes from `AppPalette`, reads `BusinessSettings.themeMode`, and supports `es-MX`, `es`, and `en` locales.
+- `ReceiptPreviewCard` is shared by Home and ticket form flows and loads the same `assets/images/turbogas_logo.png` logo as exports/printing.
 
 ## Persistence
+- `main()` calls `WidgetsFlutterBinding.ensureInitialized()` then `HiveStorage.init()` before `runApp()`.
+- Hive boxes: `tickets_box` and `settings_box`, both opened as `Box<Map>`.
+- Settings live under key `business_settings` in `settings_box`.
+- Repositories cast stored maps with `entry.cast<dynamic, dynamic>()`; do not add Hive adapters unless you migrate existing data intentionally.
 
-- Hive boxes: `tickets_box` and `settings_box`, both `Box<Map>`.
-- No type adapters registered — no `.g.dart` files, no `HiveType` annotations.
-- Manual serialization: `toMap()` returns `Map<String, dynamic>`, repo casts to `Map<dynamic, dynamic>` on read.
-- `HiveStorage.init()` opens both boxes after `ensureInitialized()` in `main()`.
-- Settings are stored under a single key `business_settings` inside `settings_box`.
+## Receipt/business data gotchas
+- `TicketFormatter.fixedBusinessName`, `fixedBusinessRfc`, `fixedBusinessAddress`, and `fixedPermit` are hardcoded receipt header values.
+- `BusinessSettings` is snapshotted into each ticket and affects defaults/final message; `receiptPhone` and `receiptLeaksPhone` override header phone lines when present, falling back to `TicketFormatter.fixedPhone` / `fixedLeaksPhone`.
+- Receipt phone controls in Settings are intentionally hidden behind an admin gate: dark theme, IVA near `0.8901`, then a 20-second long press on Save.
+- `TicketFormatter.asReceiptLines(..., width: 42)` is the shared source for PDF and PNG exports; printer output uses the default width `32`.
 
-## Formatting, PDF, and printing gotchas
+## Exporting and printing
+- Current per-ticket sharing in `HomeScreen` uses `PngReceiptExportService.exportAndShare()` and `share_plus`, writing `exports/ticket_<folio>.png` at 576px width.
+- `PdfExportService` and `pdfExportServiceProvider` still exist and write `exports/*.pdf` with Roboto Mono on A4, but `HomeScreen` currently shares PNG tickets instead of calling PDF export.
+- `PrinterService` prints to 58mm ESC/POS using `esc_pos_utils_plus`, `PaperSize.mm58`, Latin-1 codec, and CP1252 code table.
+- `TicketFormatter` and `PrinterService` each have their own `_sanitizeText`; update both when changing receipt character handling. The printer version also normalizes smart quotes.
+- Both PNG export and printer logo loading expect `assets/images/turbogas_logo.png` from the `assets/images/` asset directory. Missing/invalid logos are silently ignored.
+- Keep `PrinterService._readValue()` support for the misspelled `macAdress` key from `print_bluetooth_thermal`.
 
-- Two `_sanitizeText` implementations exist: one in `TicketFormatter`, one in `PrinterService`. If you fix one, check the other. The printer version also handles smart quotes; the formatter version does not.
-- Printer output: 58mm paper, CP1252 code table, Latin-1 codec (`esc_pos_utils_plus`). Non-ASCII characters become spaces.
-- PDF export: `TicketFormatter.asReceiptLines(..., width: 42)`, writes to app documents `exports/` directory, uses Roboto Mono font, A4 pages.
-- Logo: `PrinterService._loadLogo()` expects `assets/images/turbogas_logo.png`, resizes to ≤384px width rounded to 8px. Missing/invalid logo is silently ignored.
-- `PrinterService._readValue` handles the misspelled key `macAdress` (single `d`) from `print_bluetooth_thermal`; do not remove it.
+## Android/build facts
+- Bluetooth manifest permissions: Android 12+ `BLUETOOTH_CONNECT`, `BLUETOOTH_SCAN` (`neverForLocation`); Android <=11 `BLUETOOTH`, `BLUETOOTH_ADMIN`, `ACCESS_FINE_LOCATION` with `maxSdkVersion="30"`.
+- Runtime permissions are requested in `PrinterService.requestPermissions()` for `bluetoothScan`, `bluetoothConnect`, and `locationWhenInUse`.
+- `android/app/build.gradle.kts` still uses `namespace` / `applicationId` = `com.example.ticket_app`.
+- Release builds use debug signing config; generated APKs are not store-ready.
+- `android/local.properties` provides `flutter.sdk`; do not commit machine-specific local paths.
 
-## Bluetooth permissions
-
-AndroidManifest.xml declares:
-- Android 12+: `BLUETOOTH_CONNECT`, `BLUETOOTH_SCAN`
-- Android ≤11: `BLUETOOTH`, `BLUETOOTH_ADMIN`, `ACCESS_FINE_LOCATION` capped at `maxSdkVersion="30"`
-
-Runtime: `PrinterService.requestPermissions()` asks for `bluetoothScan`, `bluetoothConnect`, and `locationWhenInUse` via `permission_handler`.
-
-## Build and release gotchas
-
-- Release builds use the debug signing config in `android/app/build.gradle.kts`; generated APKs are not store-ready.
-- `applicationId` and `namespace` are `com.example.ticket_app`; change both for a real release.
-- `/build/` contains compiled assets — never use it as source evidence.
-- `local.properties` must contain `flutter.sdk` for Gradle builds.
-
-## Environment
-
-- No Git repository — no `.git/` directory. Avoid git commands unless `.git/` appears later.
-- No CI — no `.github/workflows/` or equivalent found.
-- No tests — zero `test/` Dart files exist.
-- Flutter may not be available in this execution environment. Verify with `which flutter` before running Flutter commands; if unavailable, defer to the local toolchain.
+## Testing notes
+- `analysis_options.yaml` only includes `package:flutter_lints/flutter.yaml`.
+- Existing tests are in `test/configurable_secret_business_phones_test.dart`; they cover receipt phones, PDF/PNG export services, and Settings secret controls.
+- `/build/` is generated output; never use it as source evidence.

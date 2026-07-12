@@ -1,7 +1,12 @@
+import 'dart:io';
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:ticket_app/application/providers.dart';
 import 'package:ticket_app/domain/models/business_settings.dart';
 import 'package:ticket_app/domain/models/ticket.dart';
@@ -12,6 +17,8 @@ import 'package:ticket_app/presentation/screens/home_screen.dart';
 import 'package:ticket_app/presentation/screens/settings_screen.dart';
 import 'package:ticket_app/presentation/screens/ticket_form_screen.dart';
 import 'package:ticket_app/presentation/widgets/receipt_preview_card.dart';
+import 'package:ticket_app/services/pdf_export_service.dart';
+import 'package:ticket_app/services/png_receipt_export_service.dart';
 import 'package:ticket_app/services/ticket_formatter.dart';
 
 void main() {
@@ -81,6 +88,106 @@ void main() {
       expect(lines, contains(contains('Fugas: 999-222')));
       expect(lines, contains(contains('Custom final message')));
       expect(lines, isNot(contains(contains('Gracias por su preferencia'))));
+    });
+  });
+
+  group('PdfExportService individual ticket sharing', () {
+    test('generates ticket PDF bytes and shares expected filename', () async {
+      final tempDir = await Directory.systemTemp.createTemp('ticket_pdf_test_');
+      addTearDown(() async {
+        await tempDir.delete(recursive: true);
+      });
+      _mockApplicationDocumentsDirectory(tempDir.path);
+
+      Uint8List? sharedBytes;
+      String? sharedFilename;
+      final service = PdfExportService(
+        sharePdf: ({required bytes, required filename}) async {
+          sharedBytes = bytes;
+          sharedFilename = filename;
+        },
+      );
+      final ticket = _ticket(BusinessSettings.defaults()).copyWithItem();
+
+      final result = await service.exportAndShare(ticket);
+
+      expect(result.bytes, isNotEmpty);
+      expect(result.file.uri.pathSegments.last, 'ticket_1.pdf');
+      expect(await result.file.exists(), isTrue);
+      expect(await result.file.readAsBytes(), result.bytes);
+      expect(sharedBytes, result.bytes);
+      expect(sharedFilename, 'ticket_1.pdf');
+    });
+  });
+
+  group('PngReceiptExportService ticket sharing', () {
+    test('generates ticket PNG bytes and shares expected filename', () async {
+      final tempDir = await Directory.systemTemp.createTemp('ticket_png_test_');
+      addTearDown(() async {
+        await tempDir.delete(recursive: true);
+      });
+
+      File? sharedFile;
+      final service = PngReceiptExportService(
+        documentsDirectoryProvider: () async => tempDir,
+        logoAssetPath: '',
+        sharePng: (file) async {
+          sharedFile = file;
+        },
+      );
+      final ticket = _ticket(BusinessSettings.defaults()).copyWithItem();
+
+      final result = await service.exportAndShare(ticket);
+      final decoded = img.decodePng(result.bytes);
+
+      expect(result.bytes.take(4).toList(), <int>[0x89, 0x50, 0x4E, 0x47]);
+      expect(decoded, isNotNull);
+      expect(decoded!.width, 576);
+      expect(result.file.uri.pathSegments.last, 'ticket_1.png');
+      expect(await result.file.exists(), isTrue);
+      expect(await result.file.readAsBytes(), result.bytes);
+      expect(sharedFile, result.file);
+    });
+
+    test('renders without logo when logo asset cannot be loaded', () async {
+      final tempDir = await Directory.systemTemp.createTemp('ticket_png_test_');
+      addTearDown(() async {
+        await tempDir.delete(recursive: true);
+      });
+
+      final service = PngReceiptExportService(
+        documentsDirectoryProvider: () async => tempDir,
+        logoAssetPath: 'assets/images/missing-logo.png',
+        sharePng: (_) async {},
+      );
+
+      final result = await service.exportSingleTicket(
+        _ticket(BusinessSettings.defaults()).copyWithItem(),
+      );
+
+      expect(img.decodePng(result.bytes), isNotNull);
+      expect(result.file.uri.pathSegments.last, 'ticket_1.png');
+    });
+
+    test('receipt PNG height grows with formatter line count', () async {
+      final tempDir = await Directory.systemTemp.createTemp('ticket_png_test_');
+      addTearDown(() async {
+        await tempDir.delete(recursive: true);
+      });
+      final service = PngReceiptExportService(
+        documentsDirectoryProvider: () async => tempDir,
+        logoAssetPath: '',
+        sharePng: (_) async {},
+      );
+      final shortTicket = _ticket(BusinessSettings.defaults()).copyWithItem();
+      final longTicket = shortTicket.copyWithExtraItems(3);
+
+      final shortResult = await service.exportSingleTicket(shortTicket);
+      final longResult = await service.exportSingleTicket(longTicket);
+      final shortImage = img.decodePng(shortResult.bytes)!;
+      final longImage = img.decodePng(longResult.bytes)!;
+
+      expect(longImage.height, greaterThan(shortImage.height));
     });
   });
 
@@ -281,8 +388,67 @@ void main() {
         expect(find.text('Folio 1'), findsOneWidget);
         expect(find.text('Customer'), findsOneWidget);
         expect(find.text(r'$100.00'), findsAtLeastNWidgets(1));
+        expect(find.byIcon(Icons.share_outlined), findsOneWidget);
       },
     );
+
+    testWidgets('share action calls PNG service and shows image feedback', (
+      tester,
+    ) async {
+      final pdfService = _FakePdfExportService();
+      final service = _FakePngReceiptExportService();
+      final tickets = [
+        _ticket(
+          BusinessSettings.defaults(),
+          createdAt: DateTime.now(),
+        ).copyWithItem(),
+      ];
+
+      await tester.pumpWidget(
+        _homeApp(
+          tickets,
+          pdfExportService: pdfService,
+          pngExportService: service,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.share_outlined));
+      await tester.pumpAndSettle();
+
+      expect(service.sharedFolios, ['1']);
+      expect(pdfService.sharedFolios, isEmpty);
+      expect(find.text('Imagen del ticket compartida.'), findsOneWidget);
+    });
+
+    testWidgets('share action shows loading state and recovers after failure', (
+      tester,
+    ) async {
+      final service = _FakePngReceiptExportService(
+        error: Exception('share failed'),
+      );
+      final tickets = [
+        _ticket(
+          BusinessSettings.defaults(),
+          createdAt: DateTime.now(),
+        ).copyWithItem(),
+      ];
+
+      await tester.pumpWidget(_homeApp(tickets, pngExportService: service));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.share_outlined));
+      await tester.pump();
+
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byTooltip('Compartir ticket como imagen'), findsOneWidget);
+
+      service.completePendingShare();
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Error al compartir:'), findsOneWidget);
+      expect(find.byIcon(Icons.share_outlined), findsOneWidget);
+    });
 
     testWidgets(
       'delete bottom bar starts with no selection under narrow width',
@@ -305,6 +471,7 @@ void main() {
         await tester.tap(find.text('Eliminar'));
         await tester.pumpAndSettle();
 
+        expect(find.byIcon(Icons.share_outlined), findsNothing);
         expect(find.text('0 seleccionados'), findsOneWidget);
         expect(find.text('Cancelar'), findsOneWidget);
         expect(find.text('Confirmar'), findsOneWidget);
@@ -315,6 +482,56 @@ void main() {
         expect(confirmButton.onPressed, isNull);
       },
     );
+
+    testWidgets('share action returns after canceling delete mode', (
+      tester,
+    ) async {
+      final tickets = [
+        _ticket(
+          BusinessSettings.defaults(),
+          createdAt: DateTime.now(),
+        ).copyWithItem(),
+      ];
+
+      await tester.pumpWidget(_homeApp(tickets));
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.share_outlined), findsOneWidget);
+
+      await tester.tap(find.text('Eliminar'));
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.share_outlined), findsNothing);
+
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.share_outlined), findsOneWidget);
+      expect(find.byType(Checkbox), findsNothing);
+    });
+
+    testWidgets('narrow ticket row keeps share and print without overflow', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final tickets = [
+        _ticket(
+          BusinessSettings.defaults(),
+          createdAt: DateTime.now(),
+        ).copyWithItem(),
+      ];
+
+      await tester.pumpWidget(_homeApp(tickets));
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.share_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.print_outlined), findsAtLeastNWidgets(1));
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('TicketFormScreen redesigned layout', () {
@@ -404,13 +621,21 @@ Widget _settingsAppWithRepository(_FakeSettingsRepository repository) {
   );
 }
 
-Widget _homeApp(List<Ticket> tickets) {
+Widget _homeApp(
+  List<Ticket> tickets, {
+  PdfExportService? pdfExportService,
+  PngReceiptExportService? pngExportService,
+}) {
   return ProviderScope(
     overrides: [
       ticketRepositoryProvider.overrideWithValue(
         _FakeTicketRepository(tickets),
       ),
       selectedPrinterProvider.overrideWith((ref) => null),
+      if (pdfExportService != null)
+        pdfExportServiceProvider.overrideWithValue(pdfExportService),
+      if (pngExportService != null)
+        pngReceiptExportServiceProvider.overrideWithValue(pngExportService),
     ],
     child: MaterialApp(
       theme: ThemeData(splashFactory: NoSplash.splashFactory),
@@ -480,6 +705,59 @@ class _FakeTicketRepository implements TicketRepository {
   }
 }
 
+class _FakePdfExportService extends PdfExportService {
+  final List<String> sharedFolios = [];
+
+  @override
+  Future<PdfExportResult> exportAndShare(Ticket ticket) async {
+    sharedFolios.add(ticket.folio);
+    return PdfExportResult(
+      file: File('ticket_${ticket.folio}.pdf'),
+      bytes: Uint8List(0),
+    );
+  }
+}
+
+class _FakePngReceiptExportService extends PngReceiptExportService {
+  _FakePngReceiptExportService({this.error});
+
+  final List<String> sharedFolios = [];
+  final Object? error;
+  Completer<void>? _pendingShare;
+
+  @override
+  Future<PngReceiptExportResult> exportAndShare(Ticket ticket) async {
+    sharedFolios.add(ticket.folio);
+    final error = this.error;
+    if (error != null) {
+      _pendingShare = Completer<void>();
+      await _pendingShare!.future;
+      throw error;
+    }
+    return PngReceiptExportResult(
+      file: File('ticket_${ticket.folio}.png'),
+      bytes: Uint8List(0),
+    );
+  }
+
+  void completePendingShare() {
+    _pendingShare?.complete();
+  }
+}
+
+void _mockApplicationDocumentsDirectory(String path) {
+  const MethodChannel channel = MethodChannel(
+    'plugins.flutter.io/path_provider',
+  );
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(channel, (MethodCall methodCall) async {
+        if (methodCall.method == 'getApplicationDocumentsDirectory') {
+          return path;
+        }
+        return null;
+      });
+}
+
 Ticket _ticket(BusinessSettings settings, {DateTime? createdAt}) {
   return Ticket(
     id: '1',
@@ -528,6 +806,37 @@ extension _TicketTestCopy on Ticket {
       taxRate: taxRate,
       taxAmount: 13.79,
       total: 100,
+      paymentMethod: paymentMethod,
+      notes: notes,
+    );
+  }
+
+  Ticket copyWithExtraItems(int count) {
+    return Ticket(
+      id: id,
+      folio: folio,
+      createdAt: createdAt,
+      businessSnapshot: businessSnapshot,
+      customerName: customerName,
+      customerRfc: customerRfc,
+      customerAddress: customerAddress,
+      unitLabel: unitLabel,
+      account: account,
+      placeOfIssueZip: placeOfIssueZip,
+      items: List<TicketItem>.generate(
+        count,
+        (index) => TicketItem(
+          description: 'GAS LP $index',
+          quantity: index + 1,
+          unit: 'Lts',
+          unitPrice: 100,
+          lineTotal: (index + 1) * 100,
+        ),
+      ),
+      subtotal: subtotal,
+      taxRate: taxRate,
+      taxAmount: taxAmount,
+      total: total,
       paymentMethod: paymentMethod,
       notes: notes,
     );

@@ -1,0 +1,43 @@
+change: compartir-tickets-listado
+phase: archive
+status: archived
+language: es
+artifacts:
+  exploration: openspec/changes/compartir-tickets-listado/exploration.md
+  proposal: openspec/changes/compartir-tickets-listado/proposal.md
+  design: openspec/changes/compartir-tickets-listado/design.md
+  tasks: openspec/changes/compartir-tickets-listado/tasks.md
+  apply_progress: openspec/changes/compartir-tickets-listado/apply-progress.md
+  verify_report: openspec/changes/compartir-tickets-listado/verify-report.md
+verify:
+  mode: standard
+  verdict: pass_with_warnings
+  blockers: 0
+  critical_findings: 0
+  warning_findings: 1
+  suggestion_findings: 1
+  requirements: 3/3
+  scenarios: 6/6
+  test_command: flutter test
+  test_exit_code: 0
+  test_result: 20 tests passed
+  test_output_hash: sha256:8693f35e2a4080e3a10b90f432607d204f7a3ef8a4a02a978028b32b809e8a42
+  build_command: flutter analyze
+  build_exit_code: 0
+  build_result: No issues found
+  build_output_hash: sha256:4d2aebff5acf6f2aa1d1b587c26e14252b8fa619095453805c07b523c61fdf09
+apply:
+  mode: standard
+  remediation: completed
+  blockers_remediated: 3
+  focused_test_command: flutter test test/configurable_secret_business_phones_test.dart
+  focused_test_exit_code: 0
+  focused_test_result: 20 tests passed
+  test_command: flutter test
+  test_exit_code: 0
+  test_result: 20 tests passed
+  analyze_command: flutter analyze
+  analyze_exit_code: 0
+  analyze_result: No issues found
+  ready_for_verify: true
+updated_at: 2026-07-10

@@ -46,7 +46,9 @@ class Ticket {
     return Ticket(
       id: (map['id'] ?? '') as String,
       folio: (map['folio'] ?? '') as String,
-      createdAt: DateTime.tryParse((map['createdAt'] ?? '').toString()) ?? DateTime.now(),
+      createdAt:
+          DateTime.tryParse((map['createdAt'] ?? '').toString()) ??
+          DateTime.now(),
       businessSnapshot: BusinessSettings.fromMap(
         (map['businessSnapshot'] as Map?)?.cast<dynamic, dynamic>() ?? const {},
       ),
@@ -58,9 +60,8 @@ class Ticket {
       placeOfIssueZip: (map['placeOfIssueZip'] ?? '') as String,
       items: rawItems
           .map(
-            (item) => TicketItem.fromMap(
-              (item as Map).cast<dynamic, dynamic>(),
-            ),
+            (item) =>
+                TicketItem.fromMap((item as Map).cast<dynamic, dynamic>()),
           )
           .toList(),
       subtotal: (map['subtotal'] as num?)?.toDouble() ?? 0,

@@ -93,7 +93,10 @@ class PrinterService {
 
     bytes.addAll(generator.feed(2));
     final payload = List<int>.from(bytes);
-    await PrintBluetoothThermal.writeBytes(payload);
+    final written = await PrintBluetoothThermal.writeBytes(payload);
+    if (!written) {
+      throw Exception('No se pudo enviar el ticket a la impresora Bluetooth.');
+    }
   }
 
   Future<img.Image?> _loadLogo() async {

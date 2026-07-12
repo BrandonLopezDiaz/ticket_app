@@ -2,7 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ticket_app/domain/models/business_settings.dart';
 import 'package:ticket_app/domain/repositories/settings_repository.dart';
 
-class BusinessSettingsController extends StateNotifier<AsyncValue<BusinessSettings>> {
+class BusinessSettingsController
+    extends StateNotifier<AsyncValue<BusinessSettings>> {
   BusinessSettingsController(this._repository)
     : super(const AsyncValue.loading()) {
     loadSettings();

@@ -11,6 +11,7 @@ import 'package:ticket_app/domain/repositories/settings_repository.dart';
 import 'package:ticket_app/domain/repositories/ticket_repository.dart';
 import 'package:ticket_app/services/pdf_export_service.dart';
 import 'package:ticket_app/services/printer_service.dart';
+import 'package:ticket_app/services/png_receipt_export_service.dart';
 
 final ticketRepositoryProvider = Provider<TicketRepository>((ref) {
   final box = Hive.box<Map>(HiveStorage.ticketsBoxName);
@@ -23,7 +24,9 @@ final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
 });
 
 final ticketListControllerProvider =
-    StateNotifierProvider<TicketListController, AsyncValue<List<Ticket>>>((ref) {
+    StateNotifierProvider<TicketListController, AsyncValue<List<Ticket>>>((
+      ref,
+    ) {
       final repo = ref.watch(ticketRepositoryProvider);
       final controller = TicketListController(repo);
       controller.loadTickets();
@@ -31,7 +34,10 @@ final ticketListControllerProvider =
     });
 
 final businessSettingsControllerProvider =
-    StateNotifierProvider<BusinessSettingsController, AsyncValue<BusinessSettings>>((ref) {
+    StateNotifierProvider<
+      BusinessSettingsController,
+      AsyncValue<BusinessSettings>
+    >((ref) {
       final repo = ref.watch(settingsRepositoryProvider);
       return BusinessSettingsController(repo);
     });
@@ -42,6 +48,12 @@ final printerServiceProvider = Provider<PrinterService>((ref) {
 
 final pdfExportServiceProvider = Provider<PdfExportService>((ref) {
   return PdfExportService();
+});
+
+final pngReceiptExportServiceProvider = Provider<PngReceiptExportService>((
+  ref,
+) {
+  return PngReceiptExportService();
 });
 
 final selectedPrinterProvider = StateProvider<PrinterDevice?>((ref) => null);

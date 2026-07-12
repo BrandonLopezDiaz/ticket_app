@@ -9,6 +9,9 @@ import 'package:printing/printing.dart';
 import 'package:ticket_app/domain/models/ticket.dart';
 import 'package:ticket_app/services/ticket_formatter.dart';
 
+typedef PdfShareCallback =
+    Future<void> Function({required Uint8List bytes, required String filename});
+
 class PdfExportResult {
   PdfExportResult({required this.file, required this.bytes});
 
@@ -17,8 +20,14 @@ class PdfExportResult {
 }
 
 class PdfExportService {
+  PdfExportService({PdfShareCallback? sharePdf})
+    : _sharePdf = sharePdf ?? Printing.sharePdf;
+
+  final PdfShareCallback _sharePdf;
+
   Future<PdfExportResult> exportAllTickets(List<Ticket> tickets) async {
-    final sorted = [...tickets]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final sorted = [...tickets]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
     final doc = pw.Document();
     final mono = await PdfGoogleFonts.robotoMonoRegular();
@@ -50,9 +59,34 @@ class PdfExportService {
     return PdfExportResult(file: file, bytes: bytes);
   }
 
-  Future<PdfExportResult> exportAndShare(List<Ticket> tickets) async {
-    final result = await exportAllTickets(tickets);
-    await Printing.sharePdf(
+  Future<PdfExportResult> exportSingleTicket(Ticket ticket) async {
+    final doc = pw.Document();
+    final mono = await PdfGoogleFonts.robotoMonoRegular();
+
+    doc.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(24),
+        build: (context) => _ticketBlock(ticket, mono),
+      ),
+    );
+
+    final bytes = await doc.save();
+    final outputDir = await getApplicationDocumentsDirectory();
+    final exportDir = Directory('${outputDir.path}/exports');
+    if (!exportDir.existsSync()) {
+      await exportDir.create(recursive: true);
+    }
+
+    final file = File('${exportDir.path}/ticket_${ticket.folio}.pdf');
+    await file.writeAsBytes(bytes, flush: true);
+
+    return PdfExportResult(file: file, bytes: bytes);
+  }
+
+  Future<PdfExportResult> exportAndShare(Ticket ticket) async {
+    final result = await exportSingleTicket(ticket);
+    await _sharePdf(
       bytes: result.bytes,
       filename: result.file.uri.pathSegments.last,
     );
@@ -73,10 +107,8 @@ class PdfExportService {
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: lines
               .map(
-                (line) => pw.Text(
-                  line,
-                  style: pw.TextStyle(font: mono, fontSize: 9),
-                ),
+                (line) =>
+                    pw.Text(line, style: pw.TextStyle(font: mono, fontSize: 9)),
               )
               .toList(),
         ),

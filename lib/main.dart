@@ -23,7 +23,7 @@ class TicketApp extends ConsumerWidget {
     final themeMode = _themeModeFromString(settings.themeMode);
 
     return MaterialApp(
-      title: 'Ticket App',
+      title: 'Ticko',
       debugShowCheckedModeBanner: false,
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
